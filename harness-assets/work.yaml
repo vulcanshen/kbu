@@ -304,7 +304,7 @@ tasks:
     implementation: |
       讀不了 config.yaml、state.yaml 或 kinds.yaml（格式錯、沒有權限）：先用預設值開，啟動時一個一個用 App.MoveAside 問（MOVE ASIDE，
       Enter:move Esc:quit）：Enter 改名成 .bak（.bak.1…），像第一次打開一樣接著用；Esc 離開，main 印 kbu: <路徑> can't be read: <原因>，
-      exit 1
+      exit 1；這時離開不寫 state.yaml，讀不了的檔照原樣留著（搬開了才照常寫）
       值用不了（config.yaml 負的 input_tab_width、state.yaml 不是三個 panel 之一的 panel、kinds.yaml 方向不是 asc 也不是 desc 的排序）：
       啟動時先 terminu.KeepAside 複製成 .bak，再用預設值（排序那一筆拿掉）重寫；一個檔一個 toast MisfitNotice（N values in <檔> did
       not fit: defaults used, yours kept in <檔>.bak），每個值一筆 WARN；.bak 做不出來時不重寫、預設值只用這一次，Error 那一列寫原因
@@ -318,7 +318,8 @@ tasks:
       才知道的（叢集沒有的 namespace、找完還沒有的種類，task 10、15）也走 App.Notify，一樣是自己一個 toast；toast 往上疊，彼此不會
       在被讀到之前蓋掉對方
       沒有畫面的指令（version、help、iconwidth）不讀這些檔
-    test: [TestUnreadableFilesMoveAside, TestE3_Misfits, TestFitted, TestE3_KeysNotRead, TestConnect, TestTheStartsToastsStack, TestTheStateDropsAContextGone, TestLoadStateFrom_MalformedIsError, TestLoadFrom_InvalidYAML]
+    test: [TestUnreadableFilesMoveAside, TestE3_Misfits, TestFitted, TestE3_KeysNotRead, TestConnect, TestTheStartsToastsStack, TestTheStateDropsAContextGone, TestLoadStateFrom_MalformedIsError, TestLoadFrom_InvalidYAML,
+      TestLeavingAtAnUnreadStateKeepsIt]
   - id: 31
     spec: 3
     implementation: |

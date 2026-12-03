@@ -16,6 +16,8 @@ Each release names the version of terminu design (tdp) it follows.
   hour; it follows where the releases page's latest leads.
 - **Closing the console on Windows no longer loses where you were**: about one time in two, kbu ended before it wrote
   `state.yaml`.
+- **Quitting at a `state.yaml` kbu cannot read leaves it as it is**: when you chose not to move it aside, kbu still
+  wrote its state over it on the way out; now it writes the state only once the broken file is moved aside.
 - terminu-go v1.3.12 (tdp v1.3.9).
 
 ## v4.1.3 — tdp v1.3.5

@@ -1296,6 +1296,36 @@ func TestALineNotKeptSaysSo(t *testing.T) {
 	}
 }
 
+// tdp E3: left at a state.yaml kbu could not read, not moving it aside, kbu
+// leaves the file as it is; moved aside, the state is kbu's to write again.
+func TestLeavingAtAnUnreadStateKeepsIt(t *testing.T) {
+	testDirs(t)
+	p := config.StatePath()
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte("broken: ["), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	m := startTestModel(t, Options{StateErr: errors.New("yaml: line 1: bad")})
+	m.press("Esc")
+	if err := m.shutdown(); err != nil {
+		t.Fatal(err)
+	}
+	if b, err := os.ReadFile(p); err != nil || string(b) != "broken: [" {
+		t.Errorf("state.yaml after leaving at it: %q, %v", b, err)
+	}
+
+	m = startTestModel(t, Options{StateErr: errors.New("yaml: line 1: bad")})
+	m.press("Enter")
+	if err := m.shutdown(); err != nil {
+		t.Fatal(err)
+	}
+	if s, err := config.LoadState(); err != nil || s.Kind != "pod" {
+		t.Errorf("state.yaml after moving it aside and leaving: %+v, %v", s, err)
+	}
+}
+
 // tdp E3-43: a pin of a kind the cluster does not have (a CRD not there, or
 // not found yet) is the user's data: kept as written when kinds.yaml is
 // written, with no toast and nothing in the App Log.

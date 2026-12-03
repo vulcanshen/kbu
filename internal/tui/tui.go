@@ -259,6 +259,11 @@ func (m *Model) shutdown() error {
 			t.Stop()
 		}
 	}
+	// Left at a state.yaml kbu could not read, not moving it aside: the
+	// file stays as it is (tdp E3).
+	if m.stateErr != nil {
+		return nil
+	}
 	return m.sessionState().Save()
 }
 
@@ -358,15 +363,15 @@ func (m *Model) start() tea.Cmd {
 func (m *Model) askAside() tea.Cmd {
 	files := []struct {
 		path string
-		err  error
+		err  *error
 	}{
-		{config.ConfigPath(), m.cfgErr},
-		{config.StatePath(), m.stateErr},
-		{config.KindDataPath(), m.kindsErr},
+		{config.ConfigPath(), &m.cfgErr},
+		{config.StatePath(), &m.stateErr},
+		{config.KindDataPath(), &m.kindsErr},
 	}
 	var ask func(i int) tea.Cmd
 	ask = func(i int) tea.Cmd {
-		for i < len(files) && files[i].err == nil {
+		for i < len(files) && *files[i].err == nil {
 			i++
 		}
 		if i == len(files) {
@@ -374,7 +379,8 @@ func (m *Model) askAside() tea.Cmd {
 		}
 		f := files[i]
 		m.asideAsked = true
-		return m.app.MoveAside(f.path, f.err, func() tea.Cmd { return ask(i + 1) })
+		// Moved aside, the file is kbu's to write again.
+		return m.app.MoveAside(f.path, *f.err, func() tea.Cmd { *f.err = nil; return ask(i + 1) })
 	}
 	return ask(0)
 }
