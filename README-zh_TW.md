@@ -132,14 +132,15 @@ kbu
 
 | 鍵 | 做什麼 |
 |---|---|
-| `Space` | 這裡能做什麼：先是這一項，再是這個 panel，最後是 `Global operation`（namespace、context、Alterm、離開）。在模式裡（Diff、Drag）列出模式能做的 |
+| `Space` | 這裡能做什麼：先是這一項，再是這個 panel，最後是 `Global operation`（namespace、context、Alterm、離開）。在模式裡（Diffing、Dragging）列出模式能做的 |
 | `?` | 最前面那個東西的按鍵：panel，或最上層的 popup。再按 `?` 或 `Esc` 關掉 |
 | `Tab`、`Shift-Tab`、`1–3` | 下一個 panel、上一個、照編號跳 |
 | `Enter` | 最直觀的動作：drill 進去（workload 進它的 Pods）、打開 YAML、切到某個 context、shell 進 container、rollback 到某個 Helm revision。在 panel 1 上是到 panel 2；在 Logs、Events、Conditions、Info 上是全螢幕 |
-| `Esc` | 退一步：清掉篩選、離開模式（Diff、Drag）、從 drill 退回一層。永遠不會離開 kbu |
+| `Esc` | 退一步：清掉篩選、離開模式（Diffing、Dragging）、從 drill 退回一層。永遠不會離開 kbu |
 | `!` | App Log：kbu 做過的事與出問題的事，最新的在最下面。還沒看過的錯誤，footer 會寫 `!:2 errors`，打開看過就回去 |
 | `q`、`Ctrl-C` | 離開 kbu（會記住你在哪裡）。有 popup 開著時會先問 |
 | `j\|k`、`u\|d`、`gg\|G` | 下、上，半頁，到頭、到尾。panel 3 上 `h\|l` 切 tab |
+| `>`、`<`、`+`、`-`、`=` | 移動 panel 之間的線：有 focus 的 panel 加寬或縮窄 2 欄、加高或縮矮 1 列；`=` 全部放回原位。kbu 會照終端機的寬度和高度記住線放在哪裡 |
 
 其他的鍵都是 `Space` menu 裡某一列的捷徑，每個 panel 的 `?` 都列得出來。最常用的：
 
@@ -148,7 +149,7 @@ kbu
 | Panel 1 | `P` | 釘選或取消釘選這個種類 |
 | Panel 1 | `D` | 把釘選的種類拖到位置：`j\|k`，然後 `Enter`；`Esc` 放回原處 |
 | Panel 2 | `Y`、`E`、`S`、`x` | YAML、edit、shell、delete |
-| Panel 2 | `D` | Diff：這一列成為基準，panel 2 進入 Diff 模式。移到另一列按 `D` 或 `Enter` 看兩者哪裡不同，要比幾次都可以；`Esc` 離開模式 |
+| Panel 2 | `D` | Diff：這一列成為基準，panel 2 進入 Diffing 模式。移到另一列按 `D` 或 `Enter` 看兩者哪裡不同，要比幾次都可以；`Esc` 離開模式 |
 | Panel 2 | `Alt-S` | 依一欄、再選方向排序清單 |
 | Panel 2 | `.` | 顯示或藏起 Helm chart 管理的物件 |
 | 任何 panel | `z` | 全螢幕；再按 `z` 回到三個 |
@@ -163,8 +164,8 @@ popup 疊在另一個 popup 上時，只有你正在用的那一個是亮的，�
 |---|---|
 | `Alt-Esc` | 結束程式，會先問 |
 | `Alt-t` | 只有 Alterm：藏起來，shell 繼續跑 |
-| `PgUp` | Alterm 與 shell：歷史，往回看捲出畫面的內容（`j\|k`、`u\|d`、`gg\|G`；`Esc` 回到即時畫面） |
-| `Alt-v` | Alterm 與 shell：選一段字複製（`v`，再按 `y`） |
+| `PgUp`、`PgDn` | Alterm 與 shell：一次一頁往回看捲出畫面的內容，再往下翻回來；下框會寫目前看到哪裡（`N-M of T`）。按其他鍵會先回到即時畫面，再送給程式 |
+| `Alt-v` | Alterm 與 shell：Viewing，選一段字複製（`v`，再按 `y`）。往回捲的時候就從捲到的地方開始，`j\|k`、`u\|d`、`gg\|G` 在捲出畫面的內容裡移動 |
 | 其他鍵 | 送給程式；edit 裡每個鍵都是編輯器的，`PgUp` 也是 |
 
 ### Helm

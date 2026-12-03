@@ -147,14 +147,15 @@ you installed it.
 
 | Key | What it does |
 |---|---|
-| `Space` | What you can do here: the item, then the panel, then `Global operation` (namespaces, context, Alterm, quit). In a mode (Diff, Drag), what the mode can do |
+| `Space` | What you can do here: the item, then the panel, then `Global operation` (namespaces, context, Alterm, quit). In a mode (Diffing, Dragging), what the mode can do |
 | `?` | The keys of whatever is in front: the panel, or the popup on top. `?` again or `Esc` closes it |
 | `Tab`, `Shift-Tab`, `1–3` | The next panel, the previous one, a panel by its number |
 | `Enter` | The obvious action: drill in (a workload into its Pods), open a YAML, switch to a context, a shell into a container, roll back to a Helm revision. On panel 1 it takes you to panel 2; on Logs, Events, Conditions and Info it is full screen |
-| `Esc` | One step back: clear the filter, leave a mode (Diff, Drag), come back up a drill. It never leaves kbu |
+| `Esc` | One step back: clear the filter, leave a mode (Diffing, Dragging), come back up a drill. It never leaves kbu |
 | `!` | The App Log: what kbu did and what went wrong, newest last. The footer says `!:2 errors` until you have looked |
 | `q`, `Ctrl-C` | Leave kbu (it remembers where you were). With a popup open it asks first |
 | `j\|k`, `u\|d`, `gg\|G` | Down and up, half a page, the top and the end. On panel 3 `h\|l` switch tabs |
+| `>`, `<`, `+`, `-`, `=` | Move the lines between the panels: the focused one 2 columns wider or narrower, 1 row taller or shorter; `=` puts them all back. kbu remembers them for your terminal's width and height |
 
 Every other key is a shortcut of a row of the `Space` menu, and the `?` of each panel lists them. The ones you will use most:
 
@@ -163,7 +164,7 @@ Every other key is a shortcut of a row of the `Space` menu, and the `?` of each 
 | Panel 1 | `P` | Pin or unpin the kind |
 | Panel 1 | `D` | Drag the pinned kind into place: `j\|k`, then `Enter`; `Esc` puts it back |
 | Panel 2 | `Y`, `E`, `S`, `x` | YAML, edit, shell, delete |
-| Panel 2 | `D` | Diff: the row becomes the anchor and panel 2 goes into the Diff mode. Move to another row and press `D` or `Enter` to see where the two differ, as often as you like; `Esc` leaves the mode |
+| Panel 2 | `D` | Diff: the row becomes the anchor and panel 2 goes into the Diffing mode. Move to another row and press `D` or `Enter` to see where the two differ, as often as you like; `Esc` leaves the mode |
 | Panel 2 | `Alt-S` | Sort the list by a column, then a direction |
 | Panel 2 | `.` | Show or hide what a Helm chart manages |
 | Any panel | `z` | Full screen; `z` again for the three |
@@ -178,8 +179,8 @@ When a popup opens over another, only the one you are in is bright; everything u
 |---|---|
 | `Alt-Esc` | End the program, asked first |
 | `Alt-t` | Alterm only: hide it; the shell keeps running |
-| `PgUp` | Alterm and shell: History, back through what went off the top (`j\|k`, `u\|d`, `gg\|G`; `Esc` for the live screen) |
-| `Alt-v` | Alterm and shell: select text and copy it (`v`, then `y`) |
+| `PgUp`, `PgDn` | Alterm and shell: back through what went off the top a page at a time, and forward again; the bottom border shows where you are (`N-M of T`). Any other key takes you back to the live screen and goes on to the program |
+| `Alt-v` | Alterm and shell: Viewing, to select text and copy it (`v`, then `y`). Scrolled back, it starts there, and `j\|k`, `u\|d`, `gg\|G` move through what went off the top |
 | Any other key | To the program; in edit every key is the editor's, `PgUp` too |
 
 ### Helm

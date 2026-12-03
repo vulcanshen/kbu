@@ -35,7 +35,7 @@ type drillLevel struct {
 func (m *Model) buildList() {
 	m.list = &terminu.List{}
 	m.list.OnMove = func(r terminu.Row) tea.Cmd { return m.rowMoved(r.ID) }
-	m.listP = &terminu.Panel{Label: "Pods", Body: m.list, OnEsc: m.listEsc}
+	m.listP = &terminu.Panel{Label: "Pods", Body: m.list, OnEsc: m.listEsc, MinWidth: listMinWidth, MinHeight: listMinRow}
 	m.setListActions()
 }
 

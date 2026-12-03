@@ -304,11 +304,11 @@ func TestDragReordersThePinnedKinds(t *testing.T) {
 	}
 	m.press("D")
 	if m.kindsP.InMode() == nil {
-		t.Fatal("D did not enter the Drag mode")
+		t.Fatal("D did not enter the Dragging mode")
 	}
 	m.press("Space") // the mode's Space menu (tdp K11): Drop, then the mode's own
-	if s := m.screen_(); !strings.Contains(s, "Drop") || !strings.Contains(s, "DRAG MODE") {
-		t.Errorf("the Drag mode's Space menu:\n%s", s)
+	if s := m.screen_(); !strings.Contains(s, "Drop") || !strings.Contains(s, "DRAGGING MODE") {
+		t.Errorf("the Dragging mode's Space menu:\n%s", s)
 	}
 	m.press("Esc")
 	m.press("j") // Deployments is last: it wraps to the top
@@ -396,7 +396,7 @@ func TestDiffMode(t *testing.T) {
 	m := newTestModel(t)
 	m.feed(pod("demo", "a"), pod("demo", "b"))
 	m.press("Tab", "D")
-	if md := m.listP.InMode(); md == nil || md.Name != "Diff" || m.list.Anchor == "" {
+	if md := m.listP.InMode(); md == nil || md.Name != "Diffing" || m.list.Anchor == "" {
 		t.Fatalf("panel 2 in mode %+v, anchor %q", md, m.list.Anchor)
 	}
 	if !strings.Contains(m.screen_(), "[D]iff") {
@@ -1226,5 +1226,91 @@ func TestAltermShell(t *testing.T) {
 			t.Errorf("%s, KBU__ALTERM_SHELL %q, alterm_shell %q, $SHELL %q, on PATH %v: %q, want %q",
 				c.goos, c.env, c.cfg, c.shell, c.found, got, c.want)
 		}
+	}
+}
+
+// tdp screen.9: the user moves the lines between the panels from the focused
+// one, and state.yaml keeps where they are from the first move on, by the
+// terminal's width; nothing is written before. A kbu started again at that
+// width has them there, and = takes them out of state.yaml.
+func TestTheLinesAreKept(t *testing.T) {
+	m := newTestModel(t)
+	before := m.app.Frame()[1]
+	if _, err := os.Stat(config.StatePath()); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("state.yaml before any line moved: %v", err)
+	}
+	m.press(">") // panel 1 focused: 2 columns wider
+	moved := m.app.Frame()[1]
+	if moved == before {
+		t.Fatal("> did not move the line")
+	}
+	s, err := config.LoadState()
+	if err != nil || len(s.Lines["kbu"].Widths[120]) == 0 {
+		t.Fatalf("state.yaml after >: %+v, %v", s, err)
+	}
+	again := startTestModel(t, Options{State: s})
+	if got := again.app.Frame()[1]; got != moved {
+		t.Errorf("started again, the line is not where the user left it:\n%s\nwant\n%s", got, moved)
+	}
+	again.press("=")
+	if s, err := config.LoadState(); err != nil || len(s.Lines) != 0 {
+		t.Errorf("state.yaml after =: %+v, %v", s.Lines, err)
+	}
+	if got := again.app.Frame()[1]; got != before {
+		t.Errorf("= did not put the line back:\n%s", got)
+	}
+}
+
+// tdp screen.9: panel 1 is never narrower than kbu gives it, 16 columns: from
+// 26 at 120 columns, five presses of < take it there, and the sixth says so.
+func TestKindsHaveTheirLeastWidth(t *testing.T) {
+	m := newTestModel(t)
+	for range 5 {
+		m.press("<")
+	}
+	if s := m.screen_(); strings.Contains(s, "minimum width") {
+		t.Fatalf("stopped before 16 columns:\n%s", s)
+	}
+	m.press("<")
+	if s := m.screen_(); !strings.Contains(s, "[1] is at its minimum width") {
+		t.Errorf("no toast at 16 columns:\n%s", s)
+	}
+}
+
+// tdp screen.9, E3: a line moved that state.yaml cannot keep says why in an
+// Error toast.
+func TestALineNotKeptSaysSo(t *testing.T) {
+	m := newTestModel(t)
+	file := filepath.Join(t.TempDir(), "file")
+	if err := os.WriteFile(file, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("KBU__STATE", filepath.Join(file, "kbu"))
+	m.press(">")
+	// Long, with the temporary directory in it twice: the lib shows it whole
+	// in an error popup.
+	s := m.screen_()
+	flat := strings.Join(strings.Fields(strings.NewReplacer("┃", " ", "│", " ").Replace(s)), " ")
+	if !strings.Contains(s, "ERROR") || !strings.Contains(flat, "state.yaml could not be written") {
+		t.Errorf("nothing says the state was not written:\n%s", s)
+	}
+}
+
+// tdp E3-43: a pin of a kind the cluster does not have (a CRD not there, or
+// not found yet) is the user's data: kept as written when kinds.yaml is
+// written, with no toast and nothing in the App Log.
+func TestAPinOfAKindNotThereIsKept(t *testing.T) {
+	var kinds config.KindData
+	kinds.SetPinned("crontabs.stable.example.com", 10)
+	m := newTestModelWith(t, Options{Kinds: kinds})
+	m.press("P") // Pods, pinned after it
+	saved, err := config.LoadKindData()
+	if err != nil || saved.GetPinned("crontabs.stable.example.com") == nil ||
+		saved.GetPinned("crontabs.stable.example.com").Order != 10 || !saved.IsPinned("pod") {
+		t.Errorf("kinds.yaml after a pin: %+v, %v", saved, err)
+	}
+	m.press("!")
+	if s := m.screen_(); strings.Contains(s, "crontabs") || strings.Contains(s, "WARN") {
+		t.Errorf("the pin not there is said:\n%s", s)
 	}
 }
