@@ -101,7 +101,7 @@ tasks:
   - id: 16
     spec: 6
     request: YAML：有行號與語法顏色，可以搜尋、選取、複製，也可以從這裡 edit
-    tdp: [tdp note.2, tdp note.3, tdp note.4, tdp note.9, tdp T1, tdp note.7, tdp panel.3]
+    tdp: [tdp note.2, tdp note.3, tdp note.4, tdp note.9, tdp T1, tdp note.7, tdp panel.3, tdp toast.2]
   - id: 17
     spec: 6
     request: 比對同一種的兩個資源，只列出不同的地方；status 與 server 管的欄位先拿掉

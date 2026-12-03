@@ -2,7 +2,7 @@
 
 Each release names the version of terminu design (tdp) it follows.
 
-## Unreleased
+## v4.1.4 — tdp v1.3.9
 
 - **Resize the panels**: on a panel, `>` and `<` make it 2 columns wider or narrower, `+` and `-` 1 row taller or
   shorter, and `=` puts the lines back where kbu draws them; the `Space` menu has them too. kbu remembers where you
