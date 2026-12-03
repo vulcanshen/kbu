@@ -1,12 +1,17 @@
 tasks:
   - id: 1
-    spec: 1
+    spec: 6
     implementation: |
       一個 screen（tgo Screen，Name kbu）三個 panel：[1] KINDS 在左，寬 min(26, 寬/3)；[2] 在右上；[3] 在右下，高 min(14, 高/2)
       Tab|Shift-Tab|1–3 換 focus（lib）；NarrowBelow 60：不到 60 欄（寬 < 60）只畫 focus 的 panel，60 欄三個照常並排
       App.MinWidth、MinHeight 40×15：比它小時 lib 只畫名稱、需要的大小與 Press [Ctrl-C] twice to quit
       panel 2 是 panel 1 的明細、panel 3 是 panel 2 的明細（Panel.Details，tdp panel.13）
-    test: [TestTDP, TestTDPTrickyNames, TestL4EveryRowIsTheTerminalWidth, TestBelowTheLeastSize]
+      移動 panel 之間的線是 lib 的（> < + - =、每個 panel 的 Space menu 的 [>] Wider、[<] Narrower、[+] Taller、[-] Shorter、global 的
+      [=] Default layout、動不了時那條邊上的 Info toast）；Panel.MinWidth、MinHeight：panel 1 寬 16，panel 2、3 寬 30、高 5
+      App.Lines 啟動前從 state.yaml 的 lines 讀；App.OnLines 把 state.yaml 連同目前停的地方寫出去，寫不進去 Error toast
+      <state.yaml 的路徑> could not be written: <原因>（太長時 lib 開成 error popup）；離開時照樣寫；記著的線放不下時 lib 用預設、拿掉，kbu 不說
+    test: [TestTDP, TestTDPTrickyNames, TestL4EveryRowIsTheTerminalWidth, TestBelowTheLeastSize, TestTheLinesAreKept, TestKindsHaveTheirLeastWidth,
+      TestALineNotKeptSaysSo]
   - id: 2
     spec: 1
     implementation: |
@@ -117,17 +122,18 @@ tasks:
       kbu 從不改 kubeconfig：每一個 kubectl 都帶 --context
     test: [TestFetchContextItems_SortedAndFlattened, TestContextYAML_RendersAndRedactsSecrets, TestDetailContext_RicherFields, TestGlobalOperations]
   - id: 12
-    spec: 4
+    spec: 6
     implementation: |
       panel 1 上 [P]in <種類>：種類移到最上面的釘選組，cursor 跟著，記 INFO Pinned <種類>；再按是 Un[P]in <種類>，移回原本的組，記 INFO
       Unpinned <種類>；panel 1 篩選著時篩選留著（種類的名字沒變，照樣在篩選裡），cursor 跟著它；寫進 ~/.kbu/kinds.yaml（寫不進去 Error toast Pin save failed: <原因>）
-      [D]rag to reorder pinned kinds（只在釘選的種類上，少於兩個停用）：panel 的 Drag mode（tdp panel.8）。清單是 List.Draggable：
+      [D]rag to reorder pinned kinds（只在釘選的種類上，少於兩個停用）：panel 的 Dragging mode（tdp panel.8）。清單是 List.Draggable：
       每一列都留標記欄；List.Hold 拿起 cursor 那一列（lib 畫成 Yellow 底、Base 粗體、標記欄 U+F04E2；篩選著時 lib 把篩選收起來、
       全部列出來，放下或放回時 List.Drop 照原樣放回、cursor 停在那個種類），Panel.EnterMode
-      進模式 Drag：j|k（與 ↓|↑）在釘選的種類之間搬、到頭尾繞回；Enter（Space menu 的 Drop）放下、List.Drop、存順序，記 INFO
+      進模式 Dragging：j|k（與 ↓|↑）在釘選的種類之間搬、到頭尾繞回；Enter（Space menu 的 Drop）放下、List.Drop、存順序，記 INFO
       Reordered the pinned kinds: <順序>（存不進去 Error toast Pin order save failed: <原因>）；Esc（cancel）放回原處、不存
       進出模式不記 App Log
-    test: [TestPinMovesTheKindToPinned, TestDragReordersThePinnedKinds, TestPinKeepsTheFilter, TestDragSetsTheFilterAside]
+      kinds.yaml 裡叢集沒有的種類（CRD 不在或還沒找到）的釘選照寫的留著：寫檔時只改 kbu 認得的種類，不跳 toast、不記 WARN（tdp E3-43）
+    test: [TestPinMovesTheKindToPinned, TestDragReordersThePinnedKinds, TestPinKeepsTheFilter, TestDragSetsTheFilterAside, TestAPinOfAKindNotThereIsKept]
   - id: 13
     spec: 1
     implementation: |
@@ -161,22 +167,22 @@ tasks:
       記的 context 不在 kubeconfig 裡（task 30）：離開時 state.yaml 寫正在用的 context
     test: [TestAStateNotSavedIsTold, TestSessionState, TestStartsOnThePanelLeftFrom, TestState_RoundTrip, TestTheStateKeepsAKindNotFoundYet, TestTheStateDropsAContextGone]
   - id: 16
-    spec: 1
+    spec: 6
     implementation: |
       panel 2 的 [Y]AML（與 Helm release 的 Enter Open、panel 3 Relatives 上的 [Y]AML）：開 tgo Viewer YAML — <種類>/<名稱>，Lang yaml、
       行號、語法顏色，記 INFO Opened the YAML of <種類>/<名稱>；從 Space menu 開的，Esc 回到 menu
       搜尋是 lib 的（Viewer.Search，標題 Search，prompt Find in the YAML; [n] and [N] go to the next and the previous）：/、n|N，
       找不到 lib 的 Info toast No line has <字>，狀態寫在下框
-      v 選取模式（Visual），y 複製選取的（task 25）；沒在選取時 y 複製整份 YAML
+      v 選取模式（lib 的 Selection，Name Viewing），y 複製選取的（task 25）；沒在選取時 y 複製整份 YAML
       E edit（task 21）：edit 結束後重讀那個資源，用 App.ReadAgain 換進開著的 viewer；API 讀不到（CRD）時用 watch 手上的；都沒有時
       App.CannotReadAgain 說 The YAML of <種類>/<名稱> can't be read again: <原因>
     test: [TestYAMLSearch, TestAnEditRereadsTheYAML, TestTheMenuStaysUnderWhatItOpens, TestMarshalItemYAML_PopulatesGVK]
   - id: 17
-    spec: 2
+    spec: 6
     implementation: |
       panel 2 的 [D]iff：App.DiffModeAction（tgo DiffMode，Key D，Name 是 namespace/name，Text 是拿掉 status 與 server 寫的欄位的
-      YAML，用手上的清單、不打叢集）；Diff 模式、anchor、DIFF、UNIFIED|SPLIT 都是 lib 的，每次打開都是 UNIFIED、不記
-      Diff 模式不記 App Log；在模式裡 statusbar 的最後多一個 [D]iff chip（task 27）
+      YAML，用手上的清單、不打叢集）；Diffing 模式、anchor、DIFF、UNIFIED|SPLIT 都是 lib 的，每次打開都是 UNIFIED、不記
+      Diffing 模式不記 App Log；在模式裡 statusbar 的最後多一個 [D]iff chip（task 27）
       container 那一層沒有 Diff
     test: [TestDiffMode, TestMarshalItemYAMLForCompare_StripsStatusAndNoise]
   - id: 18
@@ -219,12 +225,12 @@ tasks:
       Windows 上一樣（lib 用 ConPTY 開 PTY，Windows 10 1809 起）
     test: [TestAnEditRereadsTheYAML]
   - id: 22
-    spec: 5
+    spec: 6
     implementation: |
       Pod 上 [S]hell（與 container 那一層 [Enter] Open a shell、[S]hell）：confirm SHELL，細節是確切的 kubectl exec -it … --context
       <context> -- /bin/sh -c（image 有 bash 時 bash，不然 sh），問 Exec into <container>?；Esc 什麼都不跑；Enter 清掉 Space menu
       （從 menu 執行時），在互動的 terminal popup（tgo Terminal，Interactive，標題 SHELL: pod/<名稱> → <container>）裡跑，記 INFO
-      Exec shell: kubectl <參數>；PgUp 歷史模式、Alt-v 選取模式（lib）；Alt-Esc 結束（lib 先問）
+      Exec shell: kubectl <參數>；PgUp|PgDn 往回、往前捲一頁，沒有模式，其他鍵先回到即時畫面再送給程式；Alt-v 是 Viewing（lib）；Alt-Esc 結束（lib 先問）
       已經有 edit 或 shell 開著時 error popup SHELL NOT OPENED：An edit or a shell is open already: close it first.；以錯誤結束時 Error toast
       Shell ended: <原因>
       Windows 上一樣（lib 用 ConPTY 開 PTY，Windows 10 1809 起）
@@ -240,12 +246,12 @@ tasks:
       panel 2 篩選著時刪掉的那一列，等 watch 說它沒了才拿掉（tgo List.SetRows）：篩選留著，cursor 停在篩選看得到的那一列
     test: [TestDeleteAsksThenRunsKubectl, TestDeleteEscCancels, TestADeleteToastStartsWithACapital, TestADeletedRowKeepsTheFilter]
   - id: 24
-    spec: 5
+    spec: 6
     implementation: |
       [Alt-t]erm（global operation，每個 panel 都按得到）：terminal popup，Title Alterm、Subject hostname，lib 畫成 ALTERM: <hostname>；
       跑 KBU__ALTERM_SHELL，沒有時 config.yaml 的 alterm_shell，再來 $SHELL（Windows 上要在 PATH 找得到才用），再來 /bin/sh，
       Windows 上是 PowerShell（有 pwsh 用 pwsh，沒有用 powershell.exe）；alterm_login_shell 為 true 時加 -l；記 INFO Opened Alterm
-      Alt-t 藏起來、shell 繼續跑，再按 Alt-t 叫回來；Alt-Esc 結束（lib 先問）；PgUp 歷史模式、Alt-v 選取模式（lib）；以錯誤結束時
+      Alt-t 藏起來、shell 繼續跑，再按 Alt-t 叫回來；Alt-Esc 結束（lib 先問）；PgUp|PgDn 往回、往前捲一頁，沒有模式，其他鍵先回到即時畫面再送給程式；Alt-v 是 Viewing（lib）；以錯誤結束時
       Error toast Alterm ended: <原因>
       shell 還在跑時 statusbar 的最後多一個 [Alt-t]erm chip，erm 是 Green（task 27）
       Windows 上一樣（lib 用 ConPTY 開 PTY，Windows 10 1809 起）
@@ -263,10 +269,10 @@ tasks:
       每個 panel 的 [z]oom：只畫 focus 的 panel、用滿整個畫面，記 INFO Zoomed in on panel N；再按 z 回到三個，記 INFO Zoomed out
     test: [TestTheAppLogHasWhatTheUserDid]
   - id: 27
-    spec: 1
+    spec: 6
     implementation: |
       statusbar（最上面一列）：先是固定寬的欄位 [C]ontext: <context>（24 格，長的從中間截）、[N]amespace: <名稱、N selected 或 All
-      Namespaces>（16 格，長的從中間截、短的補空白），再來 [Alt-t]erm（Alterm 在跑時；不在時留同樣寬的空白），最後是 [D]iff（在 Diff 模式時，最後一個
+      Namespaces>（16 格，長的從中間截、短的補空白），再來 [Alt-t]erm（Alterm 在跑時；不在時留同樣寬的空白），最後是 [D]iff（在 Diffing 模式時，最後一個
       動態欄位）；哪個出現或消失，前面的欄位都不動
       [D]iff 的 [D] 只在 focus 在 panel 2 時亮（那裡的 D 是 Diff；panel 1 的 D 是 Drag），其他時候變暗（Surface2），tdp M9
     test: [TestStatusbarKeepsItsFields]
@@ -298,7 +304,7 @@ tasks:
     implementation: |
       讀不了 config.yaml、state.yaml 或 kinds.yaml（格式錯、沒有權限）：先用預設值開，啟動時一個一個用 App.MoveAside 問（MOVE ASIDE，
       Enter:move Esc:quit）：Enter 改名成 .bak（.bak.1…），像第一次打開一樣接著用；Esc 離開，main 印 kbu: <路徑> can't be read: <原因>，
-      exit 1
+      exit 1；這時離開不寫 state.yaml，讀不了的檔照原樣留著（搬開了才照常寫）
       值用不了（config.yaml 負的 input_tab_width、state.yaml 不是三個 panel 之一的 panel、kinds.yaml 方向不是 asc 也不是 desc 的排序）：
       啟動時先 terminu.KeepAside 複製成 .bak，再用預設值（排序那一筆拿掉）重寫；一個檔一個 toast MisfitNotice（N values in <檔> did
       not fit: defaults used, yours kept in <檔>.bak），每個值一筆 WARN；.bak 做不出來時不重寫、預設值只用這一次，Error 那一列寫原因
@@ -312,7 +318,8 @@ tasks:
       才知道的（叢集沒有的 namespace、找完還沒有的種類，task 10、15）也走 App.Notify，一樣是自己一個 toast；toast 往上疊，彼此不會
       在被讀到之前蓋掉對方
       沒有畫面的指令（version、help、iconwidth）不讀這些檔
-    test: [TestUnreadableFilesMoveAside, TestE3_Misfits, TestFitted, TestE3_KeysNotRead, TestConnect, TestTheStartsToastsStack, TestTheStateDropsAContextGone, TestLoadStateFrom_MalformedIsError, TestLoadFrom_InvalidYAML]
+    test: [TestUnreadableFilesMoveAside, TestE3_Misfits, TestFitted, TestE3_KeysNotRead, TestConnect, TestTheStartsToastsStack, TestTheStateDropsAContextGone, TestLoadStateFrom_MalformedIsError, TestLoadFrom_InvalidYAML,
+      TestLeavingAtAnUnreadStateKeepsIt]
   - id: 31
     spec: 3
     implementation: |

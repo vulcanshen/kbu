@@ -26,7 +26,7 @@ const (
 // selection is the viewers' selection mode (tdp K11): v, then v again
 // where the selection starts, y copies it.
 func (m *Model) selection() *terminu.Selection {
-	return &terminu.Selection{Key: "v", Name: "Visual", Copy: copyText}
+	return &terminu.Selection{Key: "v", Name: "Viewing", Copy: copyText}
 }
 
 // --- the YAML viewer ---------------------------------------------------------

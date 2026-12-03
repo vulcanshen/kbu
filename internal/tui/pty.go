@@ -26,8 +26,9 @@ func (m *Model) showAlterm() tea.Cmd {
 
 func (m *Model) newAlterm() *terminu.Terminal {
 	// An interactive terminal, the user types in it (tdp terminal):
-	// PgUp goes into the History mode, gg|G to the oldest line and back to
-	// live, and Alt-v selects; Home and End stay the shell's (tdp K12).
+	// PgUp and PgDn scroll back and forward with no mode, any other key
+	// goes back to the live screen, and Alt-v starts Viewing there (tdp
+	// terminal.5); Home and End stay the shell's (tdp K12).
 	t := &terminu.Terminal{Title: "Alterm", Subject: hostname(), Command: altermCommand(runtime.GOOS, m.cfg.AltermShell, m.cfg.AltermLoginShell),
 		Ends: true, Interactive: true}
 	// Alt-t hides it, as it shows it on a panel. (The Ctrl-T an older kbu

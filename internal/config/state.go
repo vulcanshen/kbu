@@ -81,6 +81,13 @@ type State struct {
 	// the recorded index wouldn't survive a kind switch. Tab names
 	// are stable across kbu upgrades AND kinds.
 	Tab string `yaml:"tab,omitempty"`
+
+	// Lines is where the user moved the lines between the panels, by
+	// screen and terminal size (tdp screen.9): nothing until the user
+	// moves one. The lib drops a kept line that no longer fits, with
+	// nothing said (E3's one exception), and kbu writes it out with the
+	// rest.
+	Lines terminu.Lines `yaml:"lines,omitempty"`
 }
 
 // Misfits are the values of state.yaml kbu cannot use, each put back to its

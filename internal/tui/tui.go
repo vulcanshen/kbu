@@ -172,6 +172,10 @@ func New(o Options) *Model {
 	// panel) working down to minWidth×minHeight. harness-assets/spec.yaml's task 1 says why.
 	a.MinWidth, a.MinHeight = minWidth, minHeight
 	a.InputTabWidth = m.cfg.InputTabWidth // the family's input_tab_width (tdp E3)
+	// Where the user moved the lines between the panels, kept in
+	// state.yaml (tdp screen.9).
+	a.Lines = m.state.Lines
+	a.OnLines = m.linesMoved
 	a.Status = m.statusbar
 	a.OnMsg = m.onMsg
 	a.Start = m.start
@@ -255,6 +259,11 @@ func (m *Model) shutdown() error {
 			t.Stop()
 		}
 	}
+	// Left at a state.yaml kbu could not read, not moving it aside: the
+	// file stays as it is (tdp E3).
+	if m.stateErr != nil {
+		return nil
+	}
 	return m.sessionState().Save()
 }
 
@@ -264,6 +273,27 @@ func (m *Model) App() *terminu.App { return m.app }
 // minWidth and minHeight are kbu's least size (tdp L1): below it only its
 // name and the size it needs are drawn.
 const minWidth, minHeight = 40, 15
+
+// linesMoved is App.OnLines: the user moved a line between the panels, or
+// put them back with =, and state.yaml keeps it from now on, with where the
+// user is (tdp screen.9). A write that fails says so in an Error toast; kbu
+// tries again on leaving.
+func (m *Model) linesMoved(terminu.Lines) tea.Cmd {
+	if err := m.sessionState().Save(); err != nil {
+		return m.app.Toast(terminu.Error, NotSaved{err}.Error())
+	}
+	return nil
+}
+
+// The least the user can make each panel by moving the lines (tdp
+// screen.9, the app's): panel 1 an icon and the start of a kind's name,
+// panels 2 and 3 a name column and a couple of rows. At 60 columns, below
+// which kbu shows one panel at a time, and at its least height, Layout
+// gives every panel at least this, so all three stay side by side (tdp L1).
+const (
+	kindsMinWidth            = 16
+	listMinWidth, listMinRow = 30, 5
+)
 
 // layout puts panel 1 on the left, 24 cells wide, and panels 2 and 3 on the
 // right, panel 3 under panel 2 (tdp leaves the arrangement to the app,
@@ -333,15 +363,15 @@ func (m *Model) start() tea.Cmd {
 func (m *Model) askAside() tea.Cmd {
 	files := []struct {
 		path string
-		err  error
+		err  *error
 	}{
-		{config.ConfigPath(), m.cfgErr},
-		{config.StatePath(), m.stateErr},
-		{config.KindDataPath(), m.kindsErr},
+		{config.ConfigPath(), &m.cfgErr},
+		{config.StatePath(), &m.stateErr},
+		{config.KindDataPath(), &m.kindsErr},
 	}
 	var ask func(i int) tea.Cmd
 	ask = func(i int) tea.Cmd {
-		for i < len(files) && files[i].err == nil {
+		for i < len(files) && *files[i].err == nil {
 			i++
 		}
 		if i == len(files) {
@@ -349,7 +379,8 @@ func (m *Model) askAside() tea.Cmd {
 		}
 		f := files[i]
 		m.asideAsked = true
-		return m.app.MoveAside(f.path, f.err, func() tea.Cmd { return ask(i + 1) })
+		// Moved aside, the file is kbu's to write again.
+		return m.app.MoveAside(f.path, *f.err, func() tea.Cmd { *f.err = nil; return ask(i + 1) })
 	}
 	return ask(0)
 }

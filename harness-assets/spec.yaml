@@ -1,11 +1,11 @@
-id: 5
+id: 6
 from: v1.3.5
-to: v1.3.5
+to: v1.3.9
 tasks:
   - id: 1
-    spec: 1
+    spec: 6
     request: 一頁看完：左邊是資源種類，中間是游標所在那一種的資源，下面是游標那一列的一切；終端機至少 40×15，60 欄以下一次一個 panel
-    tdp: [tdp L1, tdp screen.1, tdp screen.5, tdp screen.7, tdp panel.13, tdp K2, tdp P5, tdp K1]
+    tdp: [tdp L1, tdp screen.1, tdp screen.5, tdp screen.7, tdp panel.13, tdp K2, tdp P5, tdp K1, tdp screen.9, tdp E3, tdp toast.2]
     remark:
       - |
         版面（tdp L1 把排列交給 app）：
@@ -17,6 +17,9 @@ tasks:
         └───────────┘└──────────────────────┘
         panel 1 寬 min(26, 寬/3)，panel 3 高 min(14, 高/2)；60 欄以下（NarrowBelow）一次只畫 focus 的 panel
       - 最低 40×15，比家族的 60×32 低：kbu 要在終端機常見的 80×24 與分割的窗格裡用（tdp L1 的最低尺寸由 app 定、不高於標準）
+      - 使用者從有 focus 的 panel 移動 panel 之間的線（tdp screen.9，lib 做）。每個 panel 的最小尺寸由 app 定：panel 1 寬 16（icon 與種類名稱的開頭），
+        panel 2、3 寬 30、高 5（名稱欄與兩三列）；60 欄以上（再窄就一次一個 panel）、最低 15 列時，版面給的都不比這小，三個照樣並排（tdp L1）
+      - 線停在哪裡記在 state.yaml 的 lines（tdp E3 的 state）：使用者移動線或按 = 時連同目前停的地方一起寫，寫不進去跳 Error toast；離開時照樣寫
   - id: 2
     spec: 1
     request: 資源種類的清單：28 種內建資源，加上叢集裡的 CRD，分類列出
@@ -71,12 +74,14 @@ tasks:
     request: kubeconfig 的 context：唯讀的清單、憑證不顯示；讓 kbu 切到另一個 context，不動 ~/.kube/config
     tdp: [tdp select, tdp confirm, tdp F6, tdp M4, tdp M9, tdp panel.14, tdp note.7, tdp P5, tdp toast.2, tdp K3]
   - id: 12
-    spec: 4
+    spec: 6
     request: 把常用的種類釘在最上面，拖成自己要的順序
-    tdp: [tdp panel.8, tdp K11, tdp K12, tdp reorder, tdp menu.4, tdp screen.2, tdp panel.14, tdp E3, tdp note.7, tdp toast.2, tdp M6, tdp K13, tdp panel-198, tdp panel.11, tdp panel-199, tdp M5]
+    tdp: [tdp panel.8, tdp K11, tdp K12, tdp reorder, tdp menu.4, tdp screen.2, tdp panel.14, tdp E3, tdp note.7, tdp toast.2, tdp M6, tdp K13, tdp panel-198, tdp panel.11, tdp panel-199, tdp M5, tdp E3-43, tdp panel.3]
     remark:
-      - 拖曳是 panel 的 Drag mode（tdp panel.8，元件的模式，不是 app 自己的）：只在釘選的種類之間搬；進入的鍵 D 由 app 定（panel.8）；panel 1 沒有 Diff，D 不是刪除，tdp K13 允許
+      - 拖曳是 panel 的 Dragging mode（tdp panel.8，元件的模式，不是 app 自己的）：只在釘選的種類之間搬；進入的鍵 D 由 app 定（panel.8）；panel 1 沒有 Diff，D 不是刪除，tdp K13 允許
       - 篩選著時拿起一項，拿著的時候篩選收起來、全部列出來，放下或放回後照原樣回來（tdp panel.8、panel-199，tdp v1.3.5 照 kbu 的回報加的，本機送給 terminu session，2026-11-23；user 選 B）；lib 的 List.Hold、Drop 做
+      - 釘選的種類是使用者的資料（tdp E3-43）：叢集裡沒有的（CRD 不在、還沒找到）照寫的留在 kinds.yaml，不跳 toast、不記 WARN，寫檔時也不拿掉；
+        那個種類回來了就又釘在上面
   - id: 13
     spec: 1
     request: 任何清單依一欄或好幾欄排序，依種類記住
@@ -94,11 +99,11 @@ tasks:
       - 記的種類、context 都是 app 外面的東西（叢集的 CRD、kubeconfig 的 context，別的工具在增減，tdp E3-41）：知道不在了警告一次，下次寫 state.yaml 時改寫成正在用的
       - 晚到的 Warning 走 App.Notify，是自己一個 toast，跟其他 toast 往上疊（tdp E3-37、toast.2）
   - id: 16
-    spec: 1
+    spec: 6
     request: YAML：有行號與語法顏色，可以搜尋、選取、複製，也可以從這裡 edit
-    tdp: [tdp note.2, tdp note.3, tdp note.4, tdp note.9, tdp T1, tdp note.7]
+    tdp: [tdp note.2, tdp note.3, tdp note.4, tdp note.9, tdp T1, tdp note.7, tdp panel.3]
   - id: 17
-    spec: 2
+    spec: 6
     request: 比對同一種的兩個資源，只列出不同的地方；status 與 server 管的欄位先拿掉
     tdp: [tdp panel.9, tdp note.8, tdp K11, tdp M9, tdp note.7, tdp screen.4, tdp L2, tdp K13]
     remark:
@@ -122,7 +127,7 @@ tasks:
     request: edit：在 kbu 裡跑真正的 kubectl edit，用使用者的 editor；每一次都記下來
     tdp: [tdp confirm, tdp F6, tdp terminal, tdp K10, tdp T1, tdp note.9, tdp E3, tdp note.6, tdp toast.2, tdp note.7, tdp M5, tdp P5, tdp note.1, tdp E2, tdp F5, tdp toast.1]
   - id: 22
-    spec: 5
+    spec: 6
     request: shell：kubectl exec 進 container，在 kbu 裡
     tdp: [tdp confirm, tdp F6, tdp terminal, tdp K10, tdp toast.2, tdp T1, tdp note.6, tdp terminal.4, tdp terminal.5, tdp terminal.6, tdp note.7, tdp K3, tdp M5, tdp P5, tdp F5, tdp toast.1]
   - id: 23
@@ -132,9 +137,9 @@ tasks:
     remark:
       - 鍵是 x、寫成 [x] Delete（tdp K13，user 2026-11-20 定，從 kbu 來）；永久拿掉東西的不用 D、d
   - id: 24
-    spec: 5
+    spec: 6
     request: 住在 kbu 裡的 shell（Alterm）：藏起來還會繼續跑，叫回來時目錄、歷史與背景工作都還在
-    tdp: [tdp terminal, tdp M4, tdp K10, tdp screen.4, tdp popup.1, tdp L2, tdp toast.2, tdp note.7, tdp P5, tdp M5, tdp E2, tdp E3]
+    tdp: [tdp terminal, tdp M4, tdp K10, tdp screen.4, tdp popup.1, tdp L2, tdp toast.2, tdp note.7, tdp P5, tdp M5, tdp E2, tdp E3, tdp terminal.5]
     remark:
       - Windows 上預設開 PowerShell（有 pwsh 用 pwsh，沒有用 powershell.exe；user 2026-11-23 選）；$SHELL 在 Windows 上要找得到才用（Git Bash 設的 /usr/bin/bash 是 Unix 的路徑，Windows 跑不了）
   - id: 25
@@ -146,7 +151,7 @@ tasks:
     request: 一個 panel 用滿整個畫面，再按一次回到三個
     tdp: [tdp screen.6, tdp note.7]
   - id: 27
-    spec: 1
+    spec: 6
     request: 最上面一列寫出現在的 context 與 namespace
     tdp: [tdp screen.4, tdp M9, tdp M5, tdp L2, tdp M4, tdp color.2]
   - id: 28

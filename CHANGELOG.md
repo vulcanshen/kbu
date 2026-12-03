@@ -2,6 +2,24 @@
 
 Each release names the version of terminu design (tdp) it follows.
 
+## Unreleased
+
+- **Resize the panels**: on a panel, `>` and `<` make it 2 columns wider or narrower, `+` and `-` 1 row taller or
+  shorter, and `=` puts the lines back where kbu draws them; the `Space` menu has them too. kbu remembers where you
+  left the lines for your terminal's width and height, in `state.yaml`.
+- **Modes are named by what you do in them**: `Dragging` while a pinned kind is held, `Diffing` for panel 2's Diff,
+  `Viewing` for selecting text in a viewer (it was `Visual`); a mode with a layer reads `Viewing:selecting`.
+- **A terminal scrolls back with no mode**: in Alterm and shell `PgUp` and `PgDn` go back and forward a page at a time,
+  the bottom border showing where you are, and any other key takes you back to the live screen and on to the program;
+  `Alt-v` selects from where you scrolled. The History mode is gone.
+- **`kbu update` and the install scripts no longer ask GitHub's API** for the latest release, which turns a network away
+  after 60 calls an hour; they follow where the releases page's latest leads.
+- **Closing the console on Windows no longer loses where you were**: about one time in two, kbu ended before it wrote
+  `state.yaml`.
+- **Quitting at a `state.yaml` kbu cannot read leaves it as it is**: when you chose not to move it aside, kbu still
+  wrote its state over it on the way out; now it writes the state only once the broken file is moved aside.
+- terminu-go v1.3.12 (tdp v1.3.9).
+
 ## v4.1.3 — tdp v1.3.5
 
 - **Dragging a pinned kind keeps panel 1's filter**: while the kind is held the filter is set aside and every pinned

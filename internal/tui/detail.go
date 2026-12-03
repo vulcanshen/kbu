@@ -68,7 +68,8 @@ func (m *Model) buildDetail() {
 		{Title: "Date"}, {Title: "Chart", Shrink: true}, {Title: "Description", Shrink: true}}, EmptyFact: "No revision history",
 		EmptyHint: "Press [Space] to see what you can do here"}
 	m.histList.OnMove = func(terminu.Row) tea.Cmd { m.setDetailActions(); return nil } // the rollback asks about this row
-	m.detailP = &terminu.Panel{Label: "Relatives", OnEsc: m.detailEsc, LoadingText: "loading details…"}
+	m.detailP = &terminu.Panel{Label: "Relatives", OnEsc: m.detailEsc, LoadingText: "loading details…",
+		MinWidth: listMinWidth, MinHeight: listMinRow}
 	m.detailP.OnTab = func(int) tea.Cmd { m.showTab(); return nil }
 	m.resetDetail(k8s.ResourcePods)
 }

@@ -34,7 +34,7 @@ func (m *Model) buildKinds() {
 		m.setKindActions()
 		return m.selectKind(m.kindAt, true)
 	}
-	m.kindsP = &terminu.Panel{Label: "Kinds", Body: m.kinds}
+	m.kindsP = &terminu.Panel{Label: "Kinds", Body: m.kinds, MinWidth: kindsMinWidth}
 	m.setKindActions()
 }
 
@@ -164,7 +164,7 @@ func (m *Model) startDrag() tea.Cmd {
 	m.drag = &dragState{before: slices.Clone(m.pinned), kind: m.kindAt}
 	m.kinds.Hold()
 	m.kindsP.EnterMode(&terminu.Mode{
-		Name: "Drag", Exit: "cancel", Pause: true,
+		Name: "Dragging", Exit: "cancel", Pause: true,
 		Keys: []terminu.ModeKey{
 			{Key: "j|k", Keys: []string{"j", "k", "↓", "↑"}, Desc: "move it down, up among the pinned kinds", NoFooter: true,
 				Do: func(key string) tea.Cmd { m.moveDragged(key == "j" || key == "↓"); return nil }},
